@@ -19,7 +19,9 @@ import subprocess
 import time
 import datetime
 import base64
+import mimetypes
 import bleach
+import requests
 from flask import Flask, render_template, send_from_directory, abort, request, jsonify
 from flask_socketio import SocketIO
 from dotenv import load_dotenv, find_dotenv
@@ -65,6 +67,7 @@ class Config:
             'WAKE_WORD', 'WAKE_WORD_ENABLED', 'CELEBRATE_FOLLOW', 'CELEBRATE_SUB',
             'CELEBRATE_FOLLOW_MESSAGE', 'CELEBRATE_SUB_MESSAGE', 'CELEBRATE_SOUND',
             'SPEECH_BUBBLE_ENABLED', 'ASK_RAG', 'AI_PROVIDER', 'GEMINI_API_KEY', 'GEMINI_MODEL',
+            'OPENROUTER_API_KEY', 'OPENROUTER_MODEL', 'OPENROUTER_BASE_URL',
             'ENABLE_COMPUTER_CONTROL'
         ]
         self.load()
@@ -244,10 +247,10 @@ def get_background_images():
 
 def get_ollama_models():
     """Return a dict containing available Ollama models."""
-    # Check if using Gemini provider
+    # Check if using a non-Ollama provider
     try:
         ai_provider = getattr(config, 'ai_provider', 'ollama') or 'ollama'
-        if ai_provider.lower() == 'gemini':
+        if ai_provider.lower() in ('gemini', 'openrouter'):
             return {'models': []}
     except:
         pass  # If config not loaded yet, proceed with Ollama check
@@ -462,6 +465,80 @@ def call_ai_model(messages, screenshot_file_path=None):
                 raise ValueError("Invalid Gemini API key. Please check your API key in settings.")
             else:
                 raise ValueError(f"Gemini API error: {error_msg}")
+
+    elif ai_provider.lower() == 'openrouter':
+        openrouter_api_key = getattr(config, 'openrouter_api_key', None)
+        openrouter_model = getattr(config, 'openrouter_model', 'openai/gpt-4o-mini')
+        openrouter_base_url = getattr(config, 'openrouter_base_url', None) or 'https://openrouter.ai/api/v1'
+
+        if not openrouter_api_key:
+            raise ValueError("OpenRouter API key not configured. Please add your API key in settings.")
+
+        # OpenRouter expects OpenAI-compatible message format.
+        openrouter_messages = []
+        for msg in messages:
+            openrouter_msg = {
+                'role': msg.get('role', 'user'),
+                'content': msg.get('content', '')
+            }
+            openrouter_messages.append(openrouter_msg)
+
+        if screenshot_file_path:
+            # Convert screenshot to data URL for vision-capable OpenRouter models.
+            mime_type, _ = mimetypes.guess_type(screenshot_file_path)
+            if not mime_type:
+                mime_type = 'image/png'
+            with open(screenshot_file_path, 'rb') as image_file:
+                encoded_image = base64.b64encode(image_file.read()).decode('utf-8')
+            data_url = f"data:{mime_type};base64,{encoded_image}"
+
+            for msg in reversed(openrouter_messages):
+                if msg.get('role') == 'user':
+                    text_part = msg.get('content', '')
+                    msg['content'] = [
+                        {'type': 'text', 'text': text_part},
+                        {'type': 'image_url', 'image_url': {'url': data_url}}
+                    ]
+                    break
+
+        try:
+            response = requests.post(
+                f"{openrouter_base_url.rstrip('/')}/chat/completions",
+                headers={
+                    'Authorization': f"Bearer {openrouter_api_key}",
+                    'Content-Type': 'application/json'
+                },
+                json={
+                    'model': openrouter_model,
+                    'messages': openrouter_messages
+                },
+                timeout=60
+            )
+
+            if response.status_code >= 400:
+                error_text = response.text
+                raise ValueError(f"OpenRouter API error ({response.status_code}): {error_text}")
+
+            response_json = response.json()
+            choices = response_json.get('choices', [])
+            if not choices:
+                raise ValueError("OpenRouter API returned no choices.")
+
+            content = choices[0].get('message', {}).get('content', '')
+            if isinstance(content, list):
+                # Some responses return segmented content parts.
+                content = ' '.join(
+                    part.get('text', '') if isinstance(part, dict) else str(part)
+                    for part in content
+                ).strip()
+
+            api_time = time.time() - start_time
+            return content, openrouter_model, api_time
+
+        except requests.exceptions.Timeout as exc:
+            raise ValueError("OpenRouter request timed out. Please try again.") from exc
+        except requests.exceptions.RequestException as exc:
+            raise ValueError(f"OpenRouter request failed: {exc}") from exc
 
     else:
         # Use Ollama (default)

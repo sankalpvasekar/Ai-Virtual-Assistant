@@ -133,6 +133,7 @@
                         <select id="aiProvider">
                             <option value="ollama">Ollama</option>
                             <option value="gemini">Google Gemini</option>
+                            <option value="openrouter">OpenRouter</option>
                         </select>
 
                         <div id="ollamaSettings">
@@ -156,6 +157,18 @@
                             <small style="display: block; color: #ff9800; margin-top: 5px;">
                                 ⚠️ Free tier has rate limits: 15 requests/min, 1500 requests/day
                             </small>
+                        </div>
+
+                        <div id="openrouterSettings" style="display: none;">
+                            <label for="openrouterApiKey">OpenRouter API Key:</label>
+                            <input type="password" id="openrouterApiKey" placeholder="Enter your OpenRouter API key">
+                            <small style="display: block; color: #888; margin-bottom: 10px;">
+                                Get your API key from <a href="https://openrouter.ai/settings/keys" target="_blank">OpenRouter</a>
+                            </small>
+                            <label for="openrouterModel">OpenRouter Model:</label>
+                            <input type="text" id="openrouterModel" placeholder="openai/gpt-4o-mini">
+                            <label for="openrouterBaseUrl">OpenRouter Base URL:</label>
+                            <input type="text" id="openrouterBaseUrl" placeholder="https://openrouter.ai/api/v1">
                         </div>
                         
                         <div class="checkbox-wrapper">

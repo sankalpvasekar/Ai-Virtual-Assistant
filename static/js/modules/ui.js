@@ -123,14 +123,20 @@ function setupEventListeners() {
     $('#twitchConnectBtn').off('click').on('click', connectToTwitch);
 
     // AI Provider toggle
-    $('#aiProvider').on('change', function() {
+    $('#aiProvider').on('change', function () {
         const provider = $(this).val();
         if (provider === 'gemini') {
             $('#ollamaSettings').hide();
             $('#geminiSettings').show();
+            $('#openrouterSettings').hide();
+        } else if (provider === 'openrouter') {
+            $('#ollamaSettings').hide();
+            $('#geminiSettings').hide();
+            $('#openrouterSettings').show();
         } else {
             $('#ollamaSettings').show();
             $('#geminiSettings').hide();
+            $('#openrouterSettings').hide();
         }
     });
 }
@@ -267,7 +273,7 @@ export function handleInitialConfig(data) {
 
                 // Set configuration before other UI updates
                 config.set(configData);
-                
+
                 // Load config to set checkboxes and other UI elements
                 loadConfig(configData);
 

@@ -47,6 +47,7 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
 ## Setup
 
 1. **Clone the repository**:
+
     ```bash
     git clone https://github.com/gaetan-warin/AI-VTUBER-Twitch-Companion.git
     cd AI-VTUBER-Twitch-Companion
@@ -54,12 +55,14 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
 
 2. **Install dependencies**:
     Ensure you have Python 3.13+ and `pip` installed. Then install the required packages:
+
     ```bash
     pip install -r requirements.txt
     ```
 
 3. **Configure your `.env` file**:
     Create a `.env` file in the root directory and add your configuration:
+
     ```env
     # Avatar & Persona Settings
     PERSONA_NAME=Sarah
@@ -76,12 +79,16 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
     SOCKETIO_CORS_ALLOWED=*
 
     # AI Provider Settings (choose one)
-    AI_PROVIDER=gemini
+    AI_PROVIDER=openrouter
     # For Ollama (local)
     OLLAMA_MODEL=deepseek-r1:1.5b
     # For Gemini (cloud)
     GEMINI_API_KEY=your_gemini_api_key_here
     GEMINI_MODEL=gemini-2.0-flash-lite
+    # For OpenRouter (cloud)
+    OPENROUTER_API_KEY=your_openrouter_api_key_here
+    OPENROUTER_MODEL=openai/gpt-4o-mini
+    OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 
     # Twitch Settings
     TWITCH_TOKEN=YOUR_TWITCH_TOKEN
@@ -113,13 +120,13 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
     Info: [Live2d](https://www.live2d.com/en/)
 
 5. **Choose Your AI Provider**:
-    
+
     **Option A - Ollama (Local)**:
     - Install Ollama from [ollama.ai](https://ollama.ai)
     - Pull a model: `ollama pull deepseek-r1:1.5b`
     - Start the Ollama server
     - Set `AI_PROVIDER=ollama` in your .env file
-    
+
     **Option B - Google Gemini (Cloud)**:
     - Get an API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
     - Set `AI_PROVIDER=gemini` in your .env file
@@ -127,8 +134,16 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
     - Choose a model: `gemini-2.0-flash-lite`, `gemini-2.0-flash-exp`, `gemini-1.5-flash`, or `gemini-1.5-pro`
     - Note: Free tier has limits (15 requests/min, 1500 requests/day)
 
+    **Option C - OpenRouter (Cloud)**:
+    - Get an API key from [OpenRouter](https://openrouter.ai/settings/keys)
+    - Set `AI_PROVIDER=openrouter` in your `.env` file
+    - Set your `OPENROUTER_API_KEY` in the `.env` file
+    - Choose a model slug in `OPENROUTER_MODEL` (example: `openai/gpt-4o-mini`, `openai/gpt-4o`)
+    - Keep `OPENROUTER_BASE_URL=https://openrouter.ai/api/v1` unless you use a custom gateway
+
 6. **Run the Application**:
     Start the Flask server with WebSocket support:
+
     ```bash
     python app.py
     ```
@@ -144,9 +159,11 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
 - `API_URL_PORT`: Port of flash server
 - `OLLAMA_MODEL`: The Ollama model to use (default: deepseek-r1:1.5b)
 - `AVATAR_MODEL`: The Live2D model to use (default: shizuku)
+
 ## Environment Variables
 
 ### Avatar & Persona
+
 - `PERSONA_NAME`: Name of the AI assistant (default: Sarah)
 - `PERSONA_ROLE`: Role description for the AI
 - `PRE_PROMPT`: System prompt for the LLM to maintain consistent responses
@@ -154,14 +171,16 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
 - `BACKGROUND_IMAGE`: Default background image
 
 ### API Server
-- `API_URL`: IP of Flask server (default: http://127.0.0.1)
+
+- `API_URL`: IP of Flask server (default: <http://127.0.0.1>)
 - `API_URL_PORT`: Port of Flask server (default: 5000)
 - `SOCKETIO_IP`: IP for socket.io (default: 127.0.0.1)
 - `SOCKETIO_IP_PORT`: Port for socket.io (default: 5000)
 - `SOCKETIO_CORS_ALLOWED`: CORS settings (default: *)
 
 ### AI Provider Settings
-- `AI_PROVIDER`: Choose 'ollama' for local or 'gemini' for cloud (default: ollama)
+
+- `AI_PROVIDER`: Choose `ollama` (local), `gemini` (cloud), or `openrouter` (cloud) (default: ollama)
 - `OLLAMA_MODEL`: The Ollama model to use (e.g., deepseek-r1:1.5b, llama3.2)
 - `GEMINI_API_KEY`: Your Google Gemini API key (required if using Gemini)
 - `GEMINI_MODEL`: Gemini model to use:
@@ -169,8 +188,12 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
   - `gemini-2.0-flash-exp` - Experimental, high performance
   - `gemini-1.5-flash` - Balanced performance
   - `gemini-1.5-pro` - Most capable, slower
+- `OPENROUTER_API_KEY`: Your OpenRouter API key (required if using OpenRouter)
+- `OPENROUTER_MODEL`: OpenRouter model slug (e.g., `openai/gpt-4o-mini`)
+- `OPENROUTER_BASE_URL`: OpenRouter API base URL (default: `https://openrouter.ai/api/v1`)
 
 ### Twitch Integration
+
 - `TWITCH_TOKEN`: Your Twitch OAuth token
 - `TWITCH_CLIENT_ID`: Your Twitch application client ID
 - `CHANNEL_NAME`: The Twitch channel to monitor
@@ -179,6 +202,7 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
 - `NB_SPAM_MESSAGE`: Number of similar messages to trigger spam protection
 
 ### Features & Behavior
+
 - `WAKE_WORD`: Word to trigger voice activation (default: "Hey Sarah")
 - `WAKE_WORD_ENABLED`: Enable/disable wake word detection (True/False)
 - `SPEECH_BUBBLE_ENABLED`: Enable/disable speech bubbles (True/False)
@@ -190,6 +214,7 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
 - `ASK_RAG`: Enable/disable RAG document retrieval (True/False)
 
 ### Language & Voice
+
 - `FIXED_LANGUAGE`: Default language for speech (e.g., 'en', 'fr', 'es', 'de', 'ja')
 - `VOICE_GENDER`: Preferred voice gender ('male' or 'female')
 
@@ -213,35 +238,37 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
    - Reduces history when using vision features to save context
 
 4. **AI Processing**:
-   - **Ollama**: Local, private, no rate limits, requires local setup
-   - **Gemini**: Cloud-based, includes vision capabilities, has rate limits (15/min free tier)
-   - Automatic rate limiting to prevent 429 errors
-   - Smart prompt engineering for natural, conversational responses
 
-5. **Text-to-Speech Optimization**:
+- **Ollama**: Local, private, no rate limits, requires local setup
+- **Gemini**: Cloud-based, includes vision capabilities, has rate limits (15/min free tier)
+- **OpenRouter**: OpenAI-compatible cloud gateway with broad model choice via one API key
+- Automatic rate limiting to prevent 429 errors
+- Smart prompt engineering for natural, conversational responses
+
+1. **Text-to-Speech Optimization**:
    - Removes emojis and emoticons
    - Cleans special characters and quotes
    - Removes gender alternatives like "Prêt(e)"
    - Ensures natural pronunciation for TTS engines
 
-6. **WebSocket Communication**: Responses are sent via WebSocket to the frontend
+2. **WebSocket Communication**: Responses are sent via WebSocket to the frontend
 
-7. **Speech Synthesis**: The frontend converts the text to speech using the browser's `speechSynthesis` API
+3. **Speech Synthesis**: The frontend converts the text to speech using the browser's `speechSynthesis` API
 
-8. **Avatar Animation**: The avatar's mouth moves in sync with the speech using GSAP animations
+4. **Avatar Animation**: The avatar's mouth moves in sync with the speech using GSAP animations
 
-9. **Error Handling**: Beautiful error notifications for rate limits and API errors
+5. **Error Handling**: Beautiful error notifications for rate limits and API errors
 
 ## Architecture
 
-- **Frontend**: 
+- **Frontend**:
   - HTML5, JavaScript with WebSocket support
   - Live2D SDK for avatar rendering
   - WebSpeech API for voice input/output
   - jQuery for DOM manipulation
   - GSAP for smooth animations
   
-- **Backend**: 
+- **Backend**:
   - Flask server with SocketIO for real-time communication
   - Dual AI provider support (Ollama/Gemini)
   - RAG system with BM25 for document retrieval
@@ -259,28 +286,34 @@ This project implements an AI chatbot that interacts with Twitch chat using a Li
 ## Key Features Explained
 
 ### AI Provider Selection
+
 Switch between Ollama (local) and Gemini (cloud) in the settings panel:
+
 - **Ollama**: Best for privacy, unlimited usage, requires local GPU
 - **Gemini**: Best for convenience, includes vision, has free tier limits
 
 ### Vision Capabilities (Gemini only)
+
 - Click "Start Stream" to share your screen
 - Ask questions about what's on screen
 - AI can see and analyze code, images, documents
 - Automatically reduces conversation history to save context
 
 ### RAG System
+
 - Upload documents via File Manager
 - AI retrieves relevant context from documents
 - Supports PDF and text files
 - Toggle with ASK_RAG setting
 
 ### Rate Limiting
+
 - Automatic 4-second delay between Gemini requests
 - Prevents 429 rate limit errors
 - User-friendly error messages when limits are hit
 
 ### Conversation Memory
+
 - Maintains last 10 messages for context
 - Reduces to 6 messages when using vision
 - Deduplicates repeated greetings
@@ -289,18 +322,21 @@ Switch between Ollama (local) and Gemini (cloud) in the settings panel:
 ## Features Configuration
 
 ### Voice Input Settings
+
 - Enable/disable wake word detection
 - Customize wake word (default: "Hey Sarah")
 - Toggle audio waveform visualization
 - Microphone selection through browser settings
 
 ### AI Settings
+
 - Choose between Ollama and Gemini
 - Configure API keys and models
 - Enable/disable speech bubbles
 - Toggle RAG document retrieval
 
 ### Celebration Settings
+
 - Enable/disable follower celebrations
 - Enable/disable subscriber celebrations
 - Customize celebration messages
@@ -309,21 +345,25 @@ Switch between Ollama (local) and Gemini (cloud) in the settings panel:
 ## Troubleshooting
 
 ### Gemini Rate Limits
+
 - Free tier: 15 requests/min, 1500/day
 - Wait between requests or upgrade to paid tier
 - Consider using Ollama for unlimited local inference
 
 ### Ollama Connection Issues
+
 - Ensure Ollama is running: `ollama serve`
 - Check model is installed: `ollama list`
 - Pull model if needed: `ollama pull deepseek-r1:1.5b`
 
 ### TTS Not Working
+
 - Check browser compatibility (Chrome/Edge recommended)
 - Ensure volume is not muted
 - Try different voice settings in browser
 
 ### Vision Not Working
+
 - Only available with Gemini provider
 - Ensure screen sharing permissions granted
 - Check that Gemini model supports vision (Flash/Pro)
