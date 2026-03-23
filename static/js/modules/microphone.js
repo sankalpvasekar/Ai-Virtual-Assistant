@@ -1,6 +1,6 @@
 import { socket } from './socket.js';
 import { areVoicesReady } from './speech.js';
-import { showNotification, askAIRequest, appendMessageToChat } from './ui.js';
+import { showNotification, askAIRequest } from './ui.js';
 
 export let microphonePermissionState = 'prompt';
 let recognition = null;
@@ -389,13 +389,10 @@ export function isCurrentlyRecording() {
 }
 
 function handleMicrophoneAIRequest(text, selectedLanguage) {
-    appendMessageToChat('user', text);
-    const mode = $('#coachMode').val() || 'chat';
     const payload = {
         text, // Use full text including wake word
         source: 'microphone',
-        fixedLanguage: selectedLanguage,
-        mode
+        fixedLanguage: selectedLanguage
     };
     askAIRequest(payload);
 }
