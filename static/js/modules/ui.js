@@ -32,7 +32,8 @@ function setupEventListeners() {
         if (!text) return;
         
         appendMessageToChat('user', text);
-        const payload = { text };
+        const mode = $('#coachMode').val() || 'chat';
+        const payload = { text, mode };
         await askAIRequest(payload);
         $('#makeItSpeak').val('');
     });
@@ -96,7 +97,8 @@ function setupEventListeners() {
             const text = event.target.value.trim();
             if (text) {
                 appendMessageToChat('user', text);
-                const payload = { text, fixedLanguage: $('#fixedLanguage').val() };
+                const mode = $('#coachMode').val() || 'chat';
+                const payload = { text, fixedLanguage: $('#fixedLanguage').val(), mode };
                 askAIRequest(payload);
                 event.target.value = '';
             }

@@ -27,6 +27,14 @@
     <div id="notification" class="notification"></div>
 
     <div class="controls">
+        <div class="mode-selector" style="text-align: center; margin-bottom: 5px;">
+            <label for="coachMode" style="color: white; font-weight: bold; background: rgba(0,0,0,0.5); padding: 2px 8px; border-radius: 4px;">Coach Mode:</label>
+            <select id="coachMode" style="background: rgba(0,0,0,0.7); color: white; border: 1px solid #4CAF50; border-radius: 4px; padding: 2px 5px;">
+                <option value="chat">Chat (Default)</option>
+                <option value="interview">Interview Mode</option>
+                <option value="introduction">Introduction Mode</option>
+            </select>
+        </div>
         <div class="input-group">
             <textarea id="makeItSpeak" placeholder="Enter text for the avatar to speak or ask AI..."></textarea>
             <!--
