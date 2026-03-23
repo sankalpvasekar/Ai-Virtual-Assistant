@@ -27,22 +27,49 @@ export function setupUI() {
 }
 
 function setupEventListeners() {
-    $('#speakBtn').on('click', function () {
-        if (!areVoicesReady()) {
-            alert("Speech synthesis voices are not loaded yet. Please wait a moment and try again.");
-            return;
-        }
+    $('#chatBtn').off('click').on('click', async function () {
         const text = $('#makeItSpeak').val().trim();
-        if (text) {
-            emit('speak', { text, source: 'text' });
-            $('#makeItSpeak').val('');
+        if (!text) return;
+        
+        appendMessageToChat('user', text);
+        const payload = { text };
+        await askAIRequest(payload);
+        $('#makeItSpeak').val('');
+    });
+    
+    $('#voiceBtn').on('click', () => {
+        if (!isCurrentlyRecording()) {
+            startRecording();
+            $('#voiceBtn').text('Recording...');
+            $('#voiceBtn').addClass('recording');
+        } else {
+            stopRecording();
+            $('#voiceBtn').text('Voice');
+            $('#voiceBtn').removeClass('recording');
         }
     });
 
     // Start Stream button event
     $('#startStreamBtn').off('click').on('click', async () => {
-        const ollamaModel = $('#ollamaModel').val() || "";
-        if (!ollamaModel.toLowerCase().includes("vision")) alert("The selected model may not support vision. Make sure to select a model with vision ability for streaming, otherwise the bot won't answer to what's shared.");
+        const provider = ($('#aiProvider').val() || 'ollama').toLowerCase();
+        const ollamaModel = ($('#ollamaModel').val() || '').toLowerCase();
+        const geminiModel = ($('#geminiModel').val() || '').toLowerCase();
+        const openrouterModel = ($('#openrouterModel').val() || '').toLowerCase();
+
+        let supportsVision = true;
+        if (provider === 'ollama') {
+            supportsVision = ollamaModel.includes('vision');
+        } else if (provider === 'gemini') {
+            // Current Gemini options in this UI are vision-capable.
+            supportsVision = geminiModel.length > 0;
+        } else if (provider === 'openrouter') {
+            const knownVisionHints = ['gpt-4o', 'gpt-4.1', 'claude-3', 'gemini', 'vision'];
+            supportsVision = knownVisionHints.some(hint => openrouterModel.includes(hint));
+        }
+
+        if (!supportsVision) {
+            alert("The selected model may not support vision. Make sure to select a model with vision ability for streaming, otherwise the bot won't answer to what's shared.");
+        }
 
         try {
             window.screenStream = await startScreenStream();
@@ -64,26 +91,13 @@ function setupEventListeners() {
         }
     });
 
-    // Ask AI button event uses the active stream, capturing its last frame
-    $('#askAIBtn').off('click').on('click', async function () {
-        const text = $('#makeItSpeak').val().trim();
-        if (!text) return;
-        const payload = { text };
-        await askAIRequest(payload);
-    });
-
     $('#makeItSpeak').on('keydown', event => {
         if (event.ctrlKey && event.key === 'Enter') {
-            if (!areVoicesReady()) {
-                alert("Speech synthesis voices are not loaded yet. Please wait a moment and try again.");
-                return;
-            }
             const text = event.target.value.trim();
             if (text) {
-                emit('speak', {
-                    text,
-                    fixedLanguage: $('#fixedLanguage').val()
-                });
+                appendMessageToChat('user', text);
+                const payload = { text, fixedLanguage: $('#fixedLanguage').val() };
+                askAIRequest(payload);
                 event.target.value = '';
             }
         }
@@ -246,6 +260,23 @@ export function showQuestionDisplay(text) {
     questionDisplay.data('hideTimeout', setTimeout(() => {
         questionDisplay.hide();
     }, 10000));
+}
+
+export function appendMessageToChat(role, message) {
+    const $chatHistory = $('#visibleChatHistory');
+    if ($chatHistory.length === 0) return;
+    
+    const container = $('#chatHistoryContainer');
+    container.show();
+    
+    // Create message element
+    const $msgDiv = $('<div>').addClass('chat-message').addClass(role);
+    $msgDiv.text(message);
+    
+    $chatHistory.append($msgDiv);
+    
+    // Scroll to bottom
+    container.scrollTop(container[0].scrollHeight);
 }
 
 export function updateListenerStatus(status) {

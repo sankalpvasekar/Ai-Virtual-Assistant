@@ -29,18 +29,23 @@
     <div class="controls">
         <div class="input-group">
             <textarea id="makeItSpeak" placeholder="Enter text for the avatar to speak or ask AI..."></textarea>
+            <!--
             <div class="screen-stream">
                 <button id="startStreamBtn">Start Stream</button>
                 <button id="stopStreamBtn" style="display:none;">Stop Stream</button>
             </div>
+            -->
             <div class="button-group">
-                <button id="speakBtn">Speak</button>
-                <button id="askAIBtn">Ask AI</button>
+                <button id="chatBtn">Chat</button>
+                <button id="voiceBtn">Voice</button>
             </div>
+        </div>
+        <div id="chatHistoryContainer" class="chat-history-container" style="display: none;">
+            <div id="visibleChatHistory" class="visible-chat-history"></div>
         </div>
     </div>
 
-    <div id="sidebar" class="sidebar">
+    <div id="sidebar" class="sidebar" style="display: none !important;">
         <div class="sidebar-header">
             <h2>Configuration</h2>
             <button id="toggleSidebarBtn">Collapse</button>
@@ -48,7 +53,7 @@
         <div class="sidebar-tabs">
             <button class="tab-button active" data-tab="general">General</button>
             <button class="tab-button" data-tab="technical">Technical</button>
-            <button class="tab-button" data-tab="about">About</button>
+            <button class="tab-button" data-tab="about">Sankalp Vasekar</button>
         </div>
         <div class="sidebar-content">
             <div class="tab-content" id="general" style="display: block;">
@@ -206,21 +211,14 @@
             <div class="tab-content" id="about" style="display: none;">
                 <div class="settings-container">
                     <div class="settings-section">
-                        <h3>About The Project</h3>
+                        <h3>Sankalp Vasekar</h3>
                         <div class="about-content">
                             <h4>AI Chat Bot Avatar</h4>
                             <p>An interactive Live2D avatar powered by AI, designed for Twitch streamers and content
                                 creators.</p>
 
                             <h4>Creator</h4>
-                            <p>Created by <strong>Gaëtan Warin</strong></p>
-
-                            <h4>Links</h4>
-                            <div class="about-links">
-                                <a href="https://github.com/gaetan-warin" target="_blank">GitHub</a>
-                                <a href="https://www.linkedin.com/in/gaetan-warin/" target="_blank">Linkedin</a>
-                                <a href="https://mywebsuccess.be/" target="_blank">myWebSuccess</a>
-                            </div>
+                            <p>Created by <strong>Sankalp Vasekar</strong></p>
 
                             <h4>Version</h4>
                             <p>1.1.0</p>
@@ -234,7 +232,7 @@
         </div>
     </div>
 
-    <button id="toggleSidebarBtnCollapsed" class="toggle-sidebar-btn-collapsed">
+    <button id="toggleSidebarBtnCollapsed" class="toggle-sidebar-btn-collapsed" style="display: none !important;">
         <img src="static/images/expand-icon.webp" alt="Expand">
     </button>
 

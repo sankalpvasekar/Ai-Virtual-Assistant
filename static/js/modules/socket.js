@@ -1,5 +1,5 @@
 import { speak } from './speech.js';
-import { showQuestionDisplay, handleInitialConfig, handleSaveConfigResponse, handleListenerUpdate, updateTwitchToken } from './ui.js';
+import { showQuestionDisplay, handleInitialConfig, handleSaveConfigResponse, handleListenerUpdate, updateTwitchToken, appendMessageToChat } from './ui.js';
 import { triggerFireworks } from './effects.js';
 import { loadAvatarModel } from './model.js';
 import { handleDocumentsList, handleDocumentDeleted, handleDocumentUploaded } from './fileManager.js';
@@ -20,6 +20,7 @@ export function initializeSocket() {
         speak(data.text, data.fixedLanguage);
     });
     socket.on('ai_response', data => {
+        appendMessageToChat('assistant', data.text);
         speak(data.text, data.fixedLanguage);
     });
     socket.on('ai_error', data => {
